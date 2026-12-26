@@ -1,9 +1,9 @@
 name: Build Custom ReVanced Manager APK
 
 on:
-  workflow_dispatch: # يسمح لك بتشغيل البناء يدوياً من تبويب Actions
+  workflow_dispatch:
   push:
-    branches: [ "main", "master" ] # يعمل تلقائياً عند رفع أي تعديل جديد
+    branches: [ "main", "master" ]
 
 jobs:
   build:
@@ -21,6 +21,13 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK licenses
+        run: |
+          set -o pipefail
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f | sort | tail -n 1)"
+          yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses >/dev/null
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
